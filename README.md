@@ -39,3 +39,7 @@ A skill gives Claude instructions, so treat it like any other software you downl
 2. Write the skill. Leave out passwords, keys, customer information and personal data.
 3. Run `python3 scripts/skills.py build`. It checks every skill, then updates the table above and the download files.
 4. Open a pull request.
+
+## License
+
+[MIT](LICENSE). You can use, change and share these skills, as long as you keep the copyright and license notice. If a skill's folder has its own license file, that license applies to the material it covers.
