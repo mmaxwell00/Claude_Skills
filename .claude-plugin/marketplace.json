@@ -1,0 +1,20 @@
+{
+  "name": "mark-claude-skills",
+  "owner": {
+    "name": "Mark Maxwell"
+  },
+  "metadata": {
+    "description": "Shared Claude skills"
+  },
+  "plugins": [
+    {
+      "name": "youtube-to-skill",
+      "description": "Turn any YouTube video, or several on one topic, into a new reviewed Claude skill. Use when the user shares a video link or transcript and wants to learn from it, extract its method or build a skill.",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/youtube-to-skill"
+      ]
+    }
+  ]
+}
