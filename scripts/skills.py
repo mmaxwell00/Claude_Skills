@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check every skill in skills/ and build the files people download.
 
-    python scripts/skills.py build    check, then refresh downloads/ and marketplace.json
+    python scripts/skills.py build    check, then refresh README.md, downloads/ and marketplace.json
     python scripts/skills.py check    check only; fails if the built files are out of date
 
 Standard library only.
@@ -16,6 +16,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SKILLS, OUT = ROOT / "skills", ROOT / "downloads"
 MARKET = ROOT / ".claude-plugin" / "marketplace.json"
+README = ROOT / "README.md"
+RAW = "https://github.com/mmaxwell00/Claude_Skills/raw/main/downloads"
+TABLE = re.compile(r"(<!-- skills:start[^\n]*-->\n).*?(<!-- skills:end -->)", re.S)
 NAME = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 SECRETS = {
     "private key": r"-----BEGIN [A-Z ]*PRIVATE KEY",
@@ -76,6 +79,18 @@ def package(folder):
     return buf.getvalue()
 
 
+def readme(plugins):
+    rows = ["| Skill | What it does | Download |", "|---|---|---|"]
+    for p in plugins:
+        n, d = p["name"], p["description"].replace("|", "\\|")
+        rows.append(f"| [{n}](skills/{n}/SKILL.md) | {d} | [Download]({RAW}/{n}.skill) |")
+    text, count = TABLE.subn(lambda m: m[1] + "\n".join(rows) + "\n" + m[2],
+                             README.read_text(encoding="utf-8"))
+    if count != 1:
+        sys.exit("README.md needs one skills:start and skills:end marker pair")
+    return text.encode()
+
+
 def main():
     mode = sys.argv[1] if len(sys.argv) > 1 else ""
     if mode not in ("build", "check"):
@@ -98,6 +113,7 @@ def main():
         "owner": {"name": "Mark Maxwell"},
         "metadata": {"description": "Shared Claude skills"},
         "plugins": plugins}, indent=2) + "\n").encode()
+    want[README] = readme(plugins)
     old = [p for p in OUT.glob("*.skill") if p not in want]
     stale = old + [p for p, b in want.items() if not p.is_file() or p.read_bytes() != b]
     if mode == "check" and stale:
